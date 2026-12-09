@@ -1,7 +1,7 @@
 # Template file for 'kxbps'
 pkgname=kxbps
-version=0.13.0
-revision=3
+version=0.14.0
+revision=2
 build_style=cargo
 # Cross builds: the helper writes a qmake6 wrapper whose qtconf points at the
 # target sysroot. cxx-qt-build finds Qt through qmake, and build.rs takes the
@@ -15,6 +15,8 @@ build_helper="qmake6"
 hostmakedepends="gettext lld qt6-base qt6-declarative-host-tools"
 makedepends="qt6-base-devel qt6-declarative-devel kf6-kirigami-devel
  kf6-ki18n-devel kf6-kstatusnotifieritem-devel"
+# check stage: the tests run tar and zstd and start the app's QML.
+checkdepends="git python3 reuse tar zstd kf6-qqc2-desktop-style qt6-svg"
 
 # depends: the pieces the automatic scan cannot see.
 #  kf6-kirigami, kf6-qqc2-desktop-style  QML modules loaded by import, never linked
@@ -27,11 +29,12 @@ makedepends="qt6-base-devel qt6-declarative-devel kf6-kirigami-devel
 depends="kf6-kirigami kf6-kstatusnotifieritem kf6-qqc2-desktop-style kf6-sonnet
  polkit qt6-plugin-tls-openssl qt6-svg xbps"
 short_desc="Native KDE Plasma front end for the xbps package manager"
-maintainer="Khame <khame.dev@protonmail.com>"
+maintainer="Khame <kxbps@khame.dev>"
 license="GPL-3.0-or-later"
 homepage="https://kxbps.khame.dev/"
 distfiles="https://github.com/Khame/kxbps/archive/refs/tags/v${version}.tar.gz"
-checksum=3c237e69f67a8e3c4c054a41c9756578ae4e34da68754cdcbdfe4fcbdadc7b0a
+# GitHub's tag archive, not a prepare-local.py build: the two digests differ.
+checksum=496ecee926b325a3b56be0a36e832ec2ba9eeb8167b90da02ba24af8f2d1e04b
 
 # i686 only: cxx-qt-lib 0.10.0 assumes a QVariant payload of three usize, while
 # 32-bit Qt builds a 16-byte QVariant, so the C++ static_assert fires with
@@ -63,6 +66,12 @@ pre_build() {
 	fi
 }
 
+# The instance tests need the debug-only test hooks; the package stays release.
+do_check() {
+	: ${make_cmd:=cargo auditable}
+	${make_cmd} test --locked --target ${RUST_TARGET} ${configure_args}
+}
+
 # The default do_install would `cargo install` every binary in the workspace
 # into /usr/bin. The two helpers are only ever started by polkit, and the
 # policy names them under /usr/libexec.
@@ -70,6 +79,7 @@ do_install() {
 	vbin target/${RUST_TARGET}/release/kxbps
 	vinstall target/${RUST_TARGET}/release/kxbps-mirror-apply 755 usr/libexec
 	vinstall target/${RUST_TARGET}/release/kxbps-repo-apply 755 usr/libexec
+	vinstall target/${RUST_TARGET}/release/kxbps-transaction-apply 755 usr/libexec
 
 	vinstall packaging/icons/app/kxbps.svg 644 \
 		usr/share/icons/hicolor/scalable/apps
