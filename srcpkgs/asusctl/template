@@ -1,12 +1,12 @@
 # Template file for 'asusctl'
 pkgname=asusctl
-version=6.5.0.20261116
-revision=12
+version=6.5.0.20261210
+revision=13
 # Seven local patches (Aura sleep handler, asusd-user runtime, runtime state on
 # sleep, per-key guard, brightness at startup, duplicate logind signals,
 # scalable SVG tray icons) are documented in PATCHES.md, including how to check
 # whether a newer upstream commit makes them unnecessary.
-_commit=5346e184d09c5ed46e5dd16cdecedb7608393502
+_commit=e2417f365584edbb8f63b88ed6e609785da7f544
 # Files are installed manually in do_install because upstream's "make install"
 # ships systemd units we do not want on a runit-based system.
 hostmakedepends="pkg-config rust cargo clang cmake gettext git"
@@ -24,20 +24,25 @@ maintainer="Khame <khame.dev@protonmail.com>"
 # asusctl-plasma subpackage below carries its own license text.
 license="MPL-2.0"
 homepage="https://github.com/OpenGamingCollective/asusctl"
-# Latest main-branch commit: aura support for the ROG Strix G18 G814FP; no
-# upstream release tag for the 6.5.0 series. The snapshot also carries the
-# pulldown-cmark security bump, three rog-control-center layout fixes and
-# Aura support for several new models.
+# Snapshot of upstream main: read-only config files no longer panic,
+# nvidia-powerd is managed on a power-source change during sleep, and Aura
+# gains the G712LU, GA403WM and FA707XI. No upstream release tag for the 6.5.0
+# series. The snapshot also bumps notify-rust, sdl2 and the rest of the
+# workspace dependency group.
 distfiles="https://github.com/OpenGamingCollective/asusctl/archive/${_commit}.tar.gz"
-checksum=a7dda0b46c3af5f9e319b62c540af0b75ce2caaf8a54232b7745ee1e611b9688
+checksum=579eb108e3d5218a256bdedb343e1a686f387a9047b8f74aed327888af362eed
 
 do_build() {
 	# The upstream Makefile's default target is just this Cargo command. Avoid
 	# its unrelated grep -P version probe, which Void's grep does not support.
+	# gettext-sys would otherwise compile a bundled GNU gettext; on glibc the
+	# gettext functions come from the system C library.
+	export GETTEXT_SYSTEM=1
 	cargo build --release --locked
 }
 
 do_check() {
+	export GETTEXT_SYSTEM=1
 	cargo test --workspace --locked
 }
 

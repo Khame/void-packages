@@ -1,7 +1,7 @@
 # Local patches for asusctl
 
 This package carries seven local patches against upstream commit
-[`5346e184d09c5ed46e5dd16cdecedb7608393502`](https://github.com/OpenGamingCollective/asusctl/tree/5346e184d09c5ed46e5dd16cdecedb7608393502).
+[`e2417f365584edbb8f63b88ed6e609785da7f544`](https://github.com/OpenGamingCollective/asusctl/tree/e2417f365584edbb8f63b88ed6e609785da7f544).
 They stay here, not upstream, because they only fix what breaks on my laptop.
 Check them again on every version bump.
 
@@ -29,8 +29,8 @@ grep 'CtrlKbdLedTask reloading brightness and modes' /var/log/asusd/current | ta
 asusctl leds get   # must match /etc/asusd/aura_*.ron
 ```
 
-Upstream still has the TODO and the commented-out call at `5346e18`
-(checked 2026-11-17).
+Upstream still has the TODO and the commented-out call at `e2417f3`
+(checked 2026-12-12).
 
 ## 2. asusd-user panicked at login
 
@@ -108,7 +108,7 @@ busctl --system get-property xyz.ljones.Asusd /xyz/ljones/aura/*_*_* \
 
 Upstream still calls `update_config()` from the `sleeping` branch, the runtime
 fields are still reset, and a bare `read()` still allows a zero brightness to be
-saved at `5346e18` (checked 2026-11-17). This patch needs
+saved at `e2417f3` (checked 2026-12-12). This patch needs
 patch 1, because that is what registers the handler.
 
 ## 4. Direct addressing ran on keyboards without per-key support
@@ -139,7 +139,7 @@ user config, which defaults to `Some(...)`.
 After the next login there should be no `Aura direct addressing error` in
 `~/.local/state/asusd/asusd-user.log`, and normal Aura control still works.
 
-Upstream still has the guard commented out at `5346e18` (checked 2026-11-17).
+Upstream still has the guard commented out at `e2417f3` (checked 2026-12-12).
 
 ## 5. Startup restored the effect but not the brightness
 
@@ -166,8 +166,8 @@ Check it by restarting `asusd` or rebooting with `brightness: High` in
 `/etc/asusd/aura_1866.ron`. `asusctl leds get` must print `High`, sysfs must read
 `3`, and the lighting must not change.
 
-Upstream still ends `reload()` after `write_current_config_mode()` at `5346e18`
-(checked 2026-11-17).
+Upstream still ends `reload()` after `write_current_config_mode()` at `e2417f3`
+(checked 2026-12-12).
 
 ## 6. One wake reloaded the keyboard twice
 
@@ -205,7 +205,7 @@ grep 'reloading brightness and modes' /var/log/asusd/current | tail -3
 There should be one `Ignoring repeated` line per subscriber and a single reload
 for the wake.
 
-Upstream has no de-duplication at `5346e18` (checked 2026-11-17).
+Upstream has no de-duplication at `e2417f3` (checked 2026-12-12).
 
 ## 7. The tray icon was a scaled-down bitmap
 
@@ -239,7 +239,7 @@ The panel icon must be sharp, follow the GPU state colors, and stay sharp when
 the panel size or the scale factor changes.
 
 Upstream still uses PNG bitmaps in `rog-control-center/src/tray.rs` at
-`5346e18` (checked 2026-11-17).
+`e2417f3` (checked 2026-12-12).
 
 ## What the tests showed
 
@@ -286,6 +286,17 @@ is unchanged in the `5346e18` snapshot. The sleep and hibernate code paths are
 also unchanged, so the suspend/resume result from revision 9 and the
 hibernation result from revision 6 still apply.
 
+Revision 13 moves the snapshot to `e2417f3` (2026-12-10). The seven patches
+apply unchanged, with only line offsets. The range adds a read-only fallback
+for config files in `config-traits`, manages nvidia-powerd when the power
+source changes during sleep, Aura entries for the G712LU, GA403WM and FA707XI,
+and a workspace dependency bump. The wake path in `asusd/src/ctrl_platform.rs`
+now calls `manage_nvidia_powerd()`, which runs `systemctl` and does nothing on
+Void.
+The Aura sleep handler, the tray code and `asusd-user` are unchanged, so the
+suspend, hibernate and tray results above still apply. Revision 13 was built
+with the workspace tests enabled on 2026-11-30; no new sleep test was run.
+
 Note that `busctl emit` cannot be used to test this: zbus matches the signal
 sender, and a signal from another connection does not reach the handler.
 
@@ -307,8 +318,8 @@ guard still commented out? Then `asusd/src/lib.rs`: does
 Drop a patch only after a local build and a real resume or login. A clean compile
 does not prove the handler runs.
 
-Current package revision with these patches: `revision=12`, upstream commit
-`5346e184d09c5ed46e5dd16cdecedb7608393502`.
+Current package revision with these patches: `revision=13`, upstream commit
+`e2417f365584edbb8f63b88ed6e609785da7f544`.
 
 ## License
 
