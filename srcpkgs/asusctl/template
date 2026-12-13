@@ -1,7 +1,7 @@
 # Template file for 'asusctl'
 pkgname=asusctl
 version=6.5.0.20261210
-revision=13
+revision=14
 # Seven local patches (Aura sleep handler, asusd-user runtime, runtime state on
 # sleep, per-key guard, brightness at startup, duplicate logind signals,
 # scalable SVG tray icons) are documented in PATCHES.md, including how to check

@@ -295,7 +295,11 @@ now calls `manage_nvidia_powerd()`, which runs `systemctl` and does nothing on
 Void.
 The Aura sleep handler, the tray code and `asusd-user` are unchanged, so the
 suspend, hibernate and tray results above still apply. Revision 13 was built
-with the workspace tests enabled on 2026-11-30; no new sleep test was run.
+with the workspace tests enabled on 2026-12-12; no new sleep test was run.
+
+Revision 14 changes only `INSTALL.msg` and `REMOVE.msg`. The messages now tell
+the user to start `asusd` and its logger again after an upgrade, because the
+`REMOVE` script stops them. No code changed.
 
 Note that `busctl emit` cannot be used to test this: zbus matches the signal
 sender, and a signal from another connection does not reach the handler.
@@ -318,7 +322,7 @@ guard still commented out? Then `asusd/src/lib.rs`: does
 Drop a patch only after a local build and a real resume or login. A clean compile
 does not prove the handler runs.
 
-Current package revision with these patches: `revision=13`, upstream commit
+Current package revision with these patches: `revision=14`, upstream commit
 `e2417f365584edbb8f63b88ed6e609785da7f544`.
 
 ## License
