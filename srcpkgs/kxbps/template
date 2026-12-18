@@ -1,7 +1,7 @@
 # Template file for 'kxbps'
 pkgname=kxbps
-version=0.14.1
-revision=2
+version=0.14.2
+revision=1
 build_style=cargo
 # Cross builds: the helper writes a qmake6 wrapper whose qtconf points at the
 # target sysroot. cxx-qt-build finds Qt through qmake, and build.rs takes the
@@ -34,9 +34,9 @@ short_desc="Native KDE Plasma front end for the xbps package manager"
 maintainer="Khame <kxbps@khame.dev>"
 license="GPL-3.0-or-later"
 homepage="https://kxbps.khame.dev/"
-distfiles="https://github.com/Khame/kxbps/archive/refs/tags/v${version}_${revision}.tar.gz"
+distfiles="https://github.com/Khame/kxbps/archive/refs/tags/v${version}.tar.gz"
 # GitHub's tag archive, not a prepare-local.py build: the two digests differ.
-checksum=8a3287617f064c6f13fac7f01fcffa48f1033585813aa58f4d9f3be7a2e96efd
+checksum=a2d0ee1476c70544c0dbb3056657fdbf87cacfd4fd241bcb1149afd0491e1b71
 
 # i686 only: cxx-qt-lib 0.10.0 assumes a QVariant payload of three usize, while
 # 32-bit Qt builds a 16-byte QVariant, so the C++ static_assert fires with
