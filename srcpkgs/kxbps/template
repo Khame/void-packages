@@ -1,7 +1,7 @@
 # Template file for 'kxbps'
 pkgname=kxbps
 version=0.14.1
-revision=1
+revision=2
 build_style=cargo
 # Cross builds: the helper writes a qmake6 wrapper whose qtconf points at the
 # target sysroot. cxx-qt-build finds Qt through qmake, and build.rs takes the
@@ -34,9 +34,9 @@ short_desc="Native KDE Plasma front end for the xbps package manager"
 maintainer="Khame <kxbps@khame.dev>"
 license="GPL-3.0-or-later"
 homepage="https://kxbps.khame.dev/"
-distfiles="https://github.com/Khame/kxbps/archive/refs/tags/v${version}.tar.gz"
-# GitHub's tag archive, not a prepare-local.py build: the two digests differ.
-checksum=495404cf169b1c71b48c292f9b87e664fbdddc40b8086dbfd9e26c1b0ebca6ae
+distfiles="kxbps-main-${version}-1575bca.tar.gz"
+# Main hotfix build from main at 1575bca; archive from prepare-local.py.
+checksum=a6c54b534b40ee6b3868d11689e10173b62edf767b7ce46093657750390eb5a3
 
 # i686 only: cxx-qt-lib 0.10.0 assumes a QVariant payload of three usize, while
 # 32-bit Qt builds a 16-byte QVariant, so the C++ static_assert fires with
@@ -98,6 +98,7 @@ do_install() {
 	vinstall packaging/io.github.khame.kxbps.desktop 644 usr/share/applications
 	vinstall packaging/io.github.khame.kxbps.metainfo.xml 644 usr/share/metainfo
 	vinstall packaging/io.github.khame.kxbps.policy 644 usr/share/polkit-1/actions
+	vinstall packaging/mirrors.txt 644 usr/share/kxbps
 	vman man/kxbps.1
 
 	for file in po/*.po; do
