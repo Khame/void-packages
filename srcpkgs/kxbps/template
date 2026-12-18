@@ -34,9 +34,9 @@ short_desc="Native KDE Plasma front end for the xbps package manager"
 maintainer="Khame <kxbps@khame.dev>"
 license="GPL-3.0-or-later"
 homepage="https://kxbps.khame.dev/"
-distfiles="kxbps-main-${version}-1575bca.tar.gz"
-# Main hotfix build from main at 1575bca; archive from prepare-local.py.
-checksum=a6c54b534b40ee6b3868d11689e10173b62edf767b7ce46093657750390eb5a3
+distfiles="https://github.com/Khame/kxbps/archive/refs/tags/v${version}_${revision}.tar.gz"
+# GitHub's tag archive, not a prepare-local.py build: the two digests differ.
+checksum=8a3287617f064c6f13fac7f01fcffa48f1033585813aa58f4d9f3be7a2e96efd
 
 # i686 only: cxx-qt-lib 0.10.0 assumes a QVariant payload of three usize, while
 # 32-bit Qt builds a 16-byte QVariant, so the C++ static_assert fires with
